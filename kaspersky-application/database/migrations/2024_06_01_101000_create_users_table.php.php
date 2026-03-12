@@ -12,13 +12,33 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
+            
+            
+            $table->id() ;
+            
+            $table->foreignId('reseller_id')
+                  ->nullable()
+                  ->constrained('resellers')
+                  ->nullOnDelete()
+                  ->comment('NULL = platform admin | SET = reseller user');
             $table->string('name');
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->rememberToken();
+            $table->string('role', 50)
+                  ->default('reseller')
+                  ->comment('super_admin | admin | reseller');
+            $table->boolean('is_active')->default(true);
+            $table->timestamp('email_verified_at')->nullable();
+            $table->rememberToken();                          
+            $table->timestamp('last_login_at')->nullable();
+            $table->string('last_login_ip', 45)->nullable()
+                  ->comment('Supports both IPv4 and IPv6');
             $table->timestamps();
+
+            $table->index('reseller_id');
+            $table->index('role');
+            $table->index('is_active');
+            $table->index('last_login_at');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

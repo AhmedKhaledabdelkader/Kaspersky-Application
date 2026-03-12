@@ -1,5 +1,13 @@
 <?php
 
+use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\AuthenticationMiddleware;
+use App\Http\Middleware\PermissionMiddleware;
+use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\ValidateLoginUser;
+use App\Http\Middleware\ValidateReseller;
+use App\Http\Middleware\ValidateUpdateReseller;
+use App\Http\Middleware\ValidateUser;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,9 +24,15 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
  
-              'validate.reseller' => \App\Http\Middleware\ValidateReseller::class,
-            'validate.update.reseller' => \App\Http\Middleware\ValidateUpdateReseller::class,
-            
+            'validate.reseller' => ValidateReseller::class,
+            'validate.update.reseller' => ValidateUpdateReseller::class,
+            'validate.user' => ValidateUser::class,
+           'auth.token'  => AuthenticationMiddleware::class,  
+            'admin'       => AdminMiddleware::class,           
+            'role'        => RoleMiddleware::class,             
+            'permission'  => PermissionMiddleware::class,
+            'validate.login.user' =>ValidateLoginUser::class,
+
             
               
         ]);
